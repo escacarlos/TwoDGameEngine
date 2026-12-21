@@ -1,0 +1,37 @@
+# .NET build outputs
+**/[Bb]in/
+**/[Oo]bj/
+
+# Visual Studio and IDE files
+.vs/
+.idea/
+.vscode/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# .NET tooling
+*.dbmdl
+*.jfm
+project.lock.json
+
+# Test results and coverage
+[Tt]est[Rr]esults/
+*.trx
+*.coverage
+*.coveragexml
+coverage/
+
+# NuGet
+*.nupkg
+*.snupkg
+.nuget/
+
+# OS/editor files
+.DS_Store
+Thumbs.db
+*.swp
+*~
+
+physicEngineCpp/
