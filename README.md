@@ -47,9 +47,9 @@ dotnet test TwoDGameEngine.sln
 
 ```powershell
 dotnet run --project TwoDGameEngine.MonoGame\TwoDGameEngine.MonoGame.csproj -- assets\levels\level1.json
-
+```
 or
-
+```powershell
 dotnet run --project TwoDGameEngine.MonoGame\TwoDGameEngine.MonoGame.csproj -- level1
 ```
 
