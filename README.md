@@ -1,7 +1,6 @@
 # TwoDGameEngine
 
 A 2D action game built with C#, .NET, MonoGame DesktopGL, and `System.Text.Json`.
-The solution is kept at the repository root.
 
 ## Projects
 
@@ -48,9 +47,9 @@ dotnet test TwoDGameEngine.sln
 
 ```powershell
 dotnet run --project TwoDGameEngine.MonoGame\TwoDGameEngine.MonoGame.csproj -- assets\levels\level1.json
-
+```
 or
-
+```powershell
 dotnet run --project TwoDGameEngine.MonoGame\TwoDGameEngine.MonoGame.csproj -- level1
 ```
 
