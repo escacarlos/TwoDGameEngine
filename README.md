@@ -1,7 +1,6 @@
 # TwoDGameEngine
 
 A 2D action game built with C#, .NET, MonoGame DesktopGL, and `System.Text.Json`.
-The solution is kept at the repository root.
 
 ## Projects
 
