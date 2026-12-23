@@ -4,7 +4,7 @@ using System.Text.Json;
 namespace TwoDGameEngine.Core;
 
 public sealed record LevelAsset(string Type, string Id, string File, int? FontSize);
-public sealed record LoadedLevel(string Name, IReadOnlyList<LevelAsset> Assets, int MapWidth, int MapHeight, float PhysicsGravityY);
+public sealed record LoadedLevel(string Name, IReadOnlyList<LevelAsset> Assets, int MapWidth, int MapHeight);
 
 public sealed class LevelLoader
 {
@@ -74,17 +74,13 @@ public sealed class LevelLoader
                 AddComponents(registry, entity, components);
         }
 
-        var physicsGravityY = root.TryGetProperty("physics", out var physics) &&
-                              physics.TryGetProperty("gravity_y", out var gravity)
-            ? (float)gravity.GetDouble()
-            : 0;
         var mapWidth = root.TryGetProperty("map_width", out var exportedWidth)
             ? exportedWidth.GetInt32()
             : (int)(columns * tileSize * scale);
         var mapHeight = root.TryGetProperty("map_height", out var exportedHeight)
             ? exportedHeight.GetInt32()
             : (int)(rowsCount * tileSize * scale);
-        return new LoadedLevel(name, assets, mapWidth, mapHeight, physicsGravityY);
+        return new LoadedLevel(name, assets, mapWidth, mapHeight);
     }
 
     private static void AddComponents(Registry registry, EntityHandle entity, JsonElement components)
@@ -98,42 +94,6 @@ public sealed class LevelLoader
             });
         if (components.TryGetProperty("rigidbody", out var r))
             registry.AddComponent(entity, new RigidBodyComponent { Velocity = ReadVector(r.GetProperty("velocity"), Vector2.Zero) });
-        if (components.TryGetProperty("physics_body", out var pb))
-        {
-            var bodyType = pb.TryGetProperty("type", out var type)
-                ? Enum.Parse<PhysicsBodyType>(type.GetString()!, true)
-                : PhysicsBodyType.Dynamic;
-            registry.AddComponent(entity, new PhysicsBodyComponent
-            {
-                BodyType = bodyType,
-                Mass = pb.TryGetProperty("mass", out var mass) ? (float)mass.GetDouble() : (bodyType == PhysicsBodyType.Dynamic ? 1 : 0),
-                LinearDamping = pb.TryGetProperty("linear_damping", out var linearDamping) ? (float)linearDamping.GetDouble() : 0,
-                AngularDamping = pb.TryGetProperty("angular_damping", out var angularDamping) ? (float)angularDamping.GetDouble() : 0,
-                GravityScale = pb.TryGetProperty("gravity_scale", out var gravityScale) ? (float)gravityScale.GetDouble() : 1,
-                Velocity = pb.TryGetProperty("velocity", out var velocity) ? ReadVector(velocity, Vector2.Zero) : Vector2.Zero,
-                AngularVelocity = pb.TryGetProperty("angular_velocity", out var angularVelocity) ? (float)angularVelocity.GetDouble() : 0
-            });
-        }
-        if (components.TryGetProperty("physics_shape", out var ps))
-        {
-            var shapeType = Enum.Parse<PhysicsShapeType>(ps.GetProperty("type").GetString()!, true);
-            registry.AddComponent(entity, new PhysicsShapeComponent
-            {
-                ShapeType = shapeType,
-                Width = ps.TryGetProperty("width", out var width) ? (float)width.GetDouble() : 0,
-                Height = ps.TryGetProperty("height", out var height) ? (float)height.GetDouble() : 0,
-                Radius = ps.TryGetProperty("radius", out var radius) ? (float)radius.GetDouble() : 0,
-                Vertices = ps.TryGetProperty("vertices", out var vertices)
-                    ? vertices.EnumerateArray().Select(v => ReadVector(v, Vector2.Zero)).ToArray()
-                    : null
-            });
-        }
-        if (components.TryGetProperty("physics_material", out var pm))
-            registry.AddComponent(entity, new PhysicsMaterialComponent
-            {
-                Friction = pm.TryGetProperty("friction", out var friction) ? (float)friction.GetDouble() : 0.5f,
-                Restitution = pm.TryGetProperty("restitution", out var restitution) ? (float)restitution.GetDouble() : 0.2f
-            });
         if (components.TryGetProperty("sprite", out var s))
             registry.AddComponent(entity, new SpriteComponent
             {

@@ -71,8 +71,7 @@ public sealed class GameEngine : Game
             MapWidth = loadedLevel.MapWidth,
             MapHeight = loadedLevel.MapHeight,
             WindowWidth = graphics.PreferredBackBufferWidth,
-            WindowHeight = graphics.PreferredBackBufferHeight,
-            PhysicsGravityY = loadedLevel.PhysicsGravityY
+            WindowHeight = graphics.PreferredBackBufferHeight
         };
         foreach (var asset in loadedLevel.Assets.Where(asset => asset.Type == "texture"))
         {
@@ -131,11 +130,8 @@ public sealed class GameEngine : Game
         }
         if (dragActive && mouse.LeftButton == ButtonState.Released && previousMouse.LeftButton == ButtonState.Pressed)
         {
-            ApplyMouseImpulse(dragStart, mouseWorld);
             dragActive = false;
         }
-
-        ApplyPhysicsKeyboardImpulse(keyboard);
 
         foreach (var entity in registry.Query<KeyboardControlledComponent, RigidBodyComponent>())
         {
@@ -191,66 +187,6 @@ public sealed class GameEngine : Game
         previousKeyboard = keyboard;
         previousMouse = mouse;
         base.Update(gameTime);
-    }
-
-    private void ApplyPhysicsKeyboardImpulse(KeyboardState keyboard)
-    {
-        if (keyboard.IsKeyDown(Keys.Up) && previousKeyboard.IsKeyUp(Keys.Up))
-            ApplyPhysicsImpulseToControllable(new Vector2(0, -250));
-        if (keyboard.IsKeyDown(Keys.Down) && previousKeyboard.IsKeyUp(Keys.Down))
-            ApplyPhysicsImpulseToControllable(new Vector2(0, 250));
-        if (keyboard.IsKeyDown(Keys.Left) && previousKeyboard.IsKeyUp(Keys.Left))
-            ApplyPhysicsImpulseToControllable(new Vector2(-250, 0));
-        if (keyboard.IsKeyDown(Keys.Right) && previousKeyboard.IsKeyUp(Keys.Right))
-            ApplyPhysicsImpulseToControllable(new Vector2(250, 0));
-    }
-
-    private void ApplyPhysicsImpulseToControllable(Vector2 impulse)
-    {
-        foreach (var entity in registry.Entities.Where(entity =>
-                     registry.HasTag(entity, "physics_controllable") || registry.HasTag(entity, "player")))
-        {
-            if (!registry.TryGetComponent<PhysicsBodyComponent>(entity, out var body) ||
-                body.BodyType != PhysicsBodyType.Dynamic)
-                continue;
-            body.Velocity += impulse;
-            registry.AddComponent(entity, body);
-        }
-    }
-
-    private void ApplyMouseImpulse(Vector2 dragStartWorld, Vector2 dragEndWorld)
-    {
-        EntityHandle? nearest = null;
-        var nearestDistanceSquared = float.MaxValue;
-        foreach (var entity in registry.Query<TransformComponent, PhysicsBodyComponent, PhysicsShapeComponent>())
-        {
-            var body = registry.GetComponent<PhysicsBodyComponent>(entity);
-            if (body.BodyType != PhysicsBodyType.Dynamic)
-                continue;
-            var transform = registry.GetComponent<TransformComponent>(entity);
-            var shape = registry.GetComponent<PhysicsShapeComponent>(entity);
-            var center = shape.ShapeType switch
-            {
-                PhysicsShapeType.Circle => transform.Position + new Vector2(shape.Radius, shape.Radius),
-                PhysicsShapeType.Polygon => transform.Position,
-                _ => transform.Position + new Vector2(shape.Width / 2, shape.Height / 2)
-            };
-            var distanceSquared = (center - dragStartWorld).LengthSquared();
-            var radius = shape.ShapeType == PhysicsShapeType.Circle
-                ? shape.Radius
-                : MathF.Max(shape.Width, shape.Height) * 0.75f;
-            if (distanceSquared <= radius * radius && distanceSquared < nearestDistanceSquared)
-            {
-                nearest = entity;
-                nearestDistanceSquared = distanceSquared;
-            }
-        }
-
-        if (!nearest.HasValue)
-            return;
-        var physicsBody = registry.GetComponent<PhysicsBodyComponent>(nearest.Value);
-        physicsBody.Velocity += (dragStartWorld - dragEndWorld) * 4.5f;
-        registry.AddComponent(nearest.Value, physicsBody);
     }
 
     protected override void Draw(GameTime gameTime)

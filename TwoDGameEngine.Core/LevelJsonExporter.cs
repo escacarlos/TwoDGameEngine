@@ -14,7 +14,6 @@ public sealed class LevelJsonExporter
             ["name"] = level.Name,
             ["map_width"] = level.MapWidth,
             ["map_height"] = level.MapHeight,
-            ["physics"] = new JsonObject { ["gravity_y"] = level.Physics?.GravityY ?? 0 },
             ["assets"] = new JsonArray(level.Assets.Select(Asset).ToArray()),
             ["entities"] = new JsonArray(level.Entities.Select(Entity).ToArray())
         };
@@ -58,40 +57,6 @@ public sealed class LevelJsonExporter
                 ["fixed"] = entity.Sprite.Fixed,
                 ["src_rect_x"] = entity.Sprite.SourceX,
                 ["src_rect_y"] = entity.Sprite.SourceY
-            };
-        }
-        if (entity.PhysicsBody is not null)
-        {
-            components["physics_body"] = new JsonObject
-            {
-                ["type"] = entity.PhysicsBody.Type.ToString(),
-                ["mass"] = entity.PhysicsBody.Mass,
-                ["linear_damping"] = entity.PhysicsBody.LinearDamping,
-                ["angular_damping"] = entity.PhysicsBody.AngularDamping,
-                ["gravity_scale"] = entity.PhysicsBody.GravityScale,
-                ["velocity"] = Vector(entity.PhysicsBody.Velocity ?? Vector2.Zero),
-                ["angular_velocity"] = entity.PhysicsBody.AngularVelocity
-            };
-        }
-        if (entity.PhysicsShape is not null)
-        {
-            components["physics_shape"] = new JsonObject
-            {
-                ["type"] = entity.PhysicsShape.Type.ToString(),
-                ["width"] = entity.PhysicsShape.Width,
-                ["height"] = entity.PhysicsShape.Height,
-                ["radius"] = entity.PhysicsShape.Radius,
-                ["vertices"] = entity.PhysicsShape.Vertices is null
-                    ? new JsonArray()
-                    : new JsonArray(entity.PhysicsShape.Vertices.Select(v => (JsonNode)Vector(v)).ToArray())
-            };
-        }
-        if (entity.PhysicsMaterial is not null)
-        {
-            components["physics_material"] = new JsonObject
-            {
-                ["friction"] = entity.PhysicsMaterial.Friction,
-                ["restitution"] = entity.PhysicsMaterial.Restitution
             };
         }
         if (entity.RigidBody is not null)
