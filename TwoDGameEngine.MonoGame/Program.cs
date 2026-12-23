@@ -7,6 +7,33 @@ public static class Program
     [STAThread]
     public static void Main(string[] args)
     {
+        if (args.Length > 0 && string.Equals(args[0], "level4", StringComparison.OrdinalIgnoreCase))
+        {
+            using var level4 = new Level4Game();
+            level4.Run();
+            return;
+        }
+        if (args.Length > 0 && string.Equals(args[0], "chain", StringComparison.OrdinalIgnoreCase))
+        {
+            using var chain = new ParticleSceneGame(ParticleSceneGame.SceneKind.Chain);
+            chain.Run();
+            return;
+        }
+        if (args.Length > 0 && string.Equals(args[0], "softbody", StringComparison.OrdinalIgnoreCase))
+        {
+            using var softBody = new ParticleSceneGame(ParticleSceneGame.SceneKind.SoftBody);
+            softBody.Run();
+            return;
+        }
+        if (args.Length > 0 &&
+            (string.Equals(args[0], "impulse", StringComparison.OrdinalIgnoreCase) ||
+             string.Equals(args[0], "level5", StringComparison.OrdinalIgnoreCase)))
+        {
+            using var impulse = new ImpulseGame();
+            impulse.Run();
+            return;
+        }
+
         using var game = args.Length > 0
             ? CreateGame(args[0])
             : new GameEngine("assets/levels/level2.json");

@@ -9,6 +9,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Aether.Physics2D.MG" Version="2.2.0" />
     <PackageReference Include="MonoGame.Framework.DesktopGL" Version="3.8.4.1" />
   </ItemGroup>
 
@@ -17,14 +18,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Include="..\assets\**\*"
-          Link="assets\%(RecursiveDir)%(Filename)%(Extension)"
-          CopyToOutputDirectory="PreserveNewest"
-          CopyToPublishDirectory="PreserveNewest" />
-    <None Include="..\physicEngineCpp\2DphysicEngineFinal\2DphysicEngineImpulse\assets\angrybirds\**\*"
-          Link="physicEngineCpp\2DphysicEngineFinal\2DphysicEngineImpulse\assets\angrybirds\%(RecursiveDir)%(Filename)%(Extension)"
-          CopyToOutputDirectory="PreserveNewest"
-          CopyToPublishDirectory="PreserveNewest" />
+    <None Include="..\assets\**\*" Link="assets\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="..\physicEngineCpp\2DphysicEngineFinal\2DphysicEngineImpulse\assets\angrybirds\**\*" Link="physicEngineCpp\2DphysicEngineFinal\2DphysicEngineImpulse\assets\angrybirds\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>
