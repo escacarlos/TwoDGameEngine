@@ -297,24 +297,80 @@ public sealed class ImpulseGame : Game
     private Texture2D LoadTexture(string fileName)
     {
         var path = ResolveAssetPath(fileName);
-        using var stream = File.OpenRead(path);
-        var texture = Texture2D.FromStream(GraphicsDevice, stream);
+        Texture2D texture;
+        if (path is not null)
+        {
+            using var stream = File.OpenRead(path);
+            texture = Texture2D.FromStream(GraphicsDevice, stream);
+        }
+        else
+        {
+            texture = CreateFallbackTexture(fileName);
+        }
         textures[fileName] = texture;
         if (fileName == "background.png")
             background = texture;
         return texture;
     }
 
-    private static string ResolveAssetPath(string fileName)
+    private static string? ResolveAssetPath(string fileName)
     {
-        var relative = $@"physicEngineCpp\2DphysicEngineFinal\2DphysicEngineImpulse\assets\angrybirds\{fileName}";
+        var relative = $@"assets\images\angrybirds\{fileName}";
         var candidates = new[]
         {
             Path.Combine(AppContext.BaseDirectory, relative),
             Path.Combine(Directory.GetCurrentDirectory(), relative),
             Path.Combine(AppContext.BaseDirectory, "..", "..", "..", relative)
         };
-        return candidates.First(File.Exists);
+        return candidates.FirstOrDefault(File.Exists);
+    }
+
+    private Texture2D CreateFallbackTexture(string fileName)
+    {
+        if (fileName == "background.png")
+        {
+            var texture = new Texture2D(GraphicsDevice, ScreenWidth, ScreenHeight);
+            var pixels = new Color[ScreenWidth * ScreenHeight];
+            for (var y = 0; y < ScreenHeight; y++)
+            {
+                var skyAmount = y < ScreenHeight * 0.75f ? 1f - y / (ScreenHeight * 0.75f) : 0f;
+                for (var x = 0; x < ScreenWidth; x++)
+                {
+                    pixels[y * ScreenWidth + x] = y < ScreenHeight * 0.75f
+                        ? new Color(70 + (int)(80 * skyAmount), 150 + (int)(55 * skyAmount), 230)
+                        : new Color(90, 150, 55);
+                }
+            }
+            texture.SetData(pixels);
+            return texture;
+        }
+
+        const int size = 64;
+        var sprite = new Texture2D(GraphicsDevice, size, size);
+        var spritePixels = new Color[size * size];
+        var baseColor = fileName.Contains("pig", StringComparison.OrdinalIgnoreCase)
+            ? new Color(120, 190, 80)
+            : fileName.Contains("bird", StringComparison.OrdinalIgnoreCase)
+                ? new Color(220, 55, 45)
+                : fileName.Contains("wood", StringComparison.OrdinalIgnoreCase)
+                    ? new Color(150, 95, 45)
+                    : new Color(120, 120, 125);
+
+        for (var y = 0; y < size; y++)
+        {
+            for (var x = 0; x < size; x++)
+            {
+                var dx = (x - 31.5f) / 31.5f;
+                var dy = (y - 31.5f) / 31.5f;
+                var circular = fileName.Contains("bird", StringComparison.OrdinalIgnoreCase) ||
+                               fileName.Contains("pig", StringComparison.OrdinalIgnoreCase) ||
+                               fileName.Contains("rock-round", StringComparison.OrdinalIgnoreCase);
+                var inside = circular ? dx * dx + dy * dy <= 1f : true;
+                spritePixels[y * size + x] = inside ? baseColor : Color.Transparent;
+            }
+        }
+        sprite.SetData(spritePixels);
+        return sprite;
     }
 
     private static Vector2 CppToWorld(Vector2 cpp)

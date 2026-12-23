@@ -45,15 +45,51 @@ dotnet test TwoDGameEngine.sln
 
 ## Run
 
-```powershell
-dotnet run --project TwoDGameEngine.MonoGame\TwoDGameEngine.MonoGame.csproj -- assets\levels\level1.json
-```
-or
+Run commands from the repository root.
+
+### ECS/MonoGame levels
+
+The C# levels implemented under `TwoDGameEngine.MonoGame\Levels\` can be launched by name:
+
 ```powershell
 dotnet run --project TwoDGameEngine.MonoGame\TwoDGameEngine.MonoGame.csproj -- level1
+dotnet run --project TwoDGameEngine.MonoGame\TwoDGameEngine.MonoGame.csproj -- level2
 ```
 
-The project copies `assets\` beside the executable during build. A level path may be absolute or relative to the repository root.
+Aliases `level1.cs`, `level1partial`, `level1-partial`, `level2.cs`, `level2partial`, and `level2-partial` are also supported.
+
+The JSON versions can be launched directly:
+
+```powershell
+dotnet run --project TwoDGameEngine.MonoGame\TwoDGameEngine.MonoGame.csproj -- assets\levels\level1.json
+dotnet run --project TwoDGameEngine.MonoGame\TwoDGameEngine.MonoGame.csproj -- assets\levels\level2.json
+```
+
+### Aether.Physics2D standalone scenes
+
+These scenes use Aether for physics and MonoGame for rendering/input:
+
+```powershell
+# Rigid-body shapes, static circles, friction, mouse spawning, and walls
+dotnet run --project TwoDGameEngine.MonoGame\TwoDGameEngine.MonoGame.csproj -- level4
+
+# Particle chain
+dotnet run --project TwoDGameEngine.MonoGame\TwoDGameEngine.MonoGame.csproj -- chain
+
+# Joint-based soft-body mesh
+dotnet run --project TwoDGameEngine.MonoGame\TwoDGameEngine.MonoGame.csproj -- softbody
+
+# Textured Impulse-style scene
+dotnet run --project TwoDGameEngine.MonoGame\TwoDGameEngine.MonoGame.csproj -- impulse
+```
+
+`level5` is an alias for `impulse`.
+
+The project copies `assets\` beside the executable during build. The optional
+`physicEngineCpp\2DphysicEngineFinal\2DphysicEngineImpulse\assets\angrybirds\`
+asset tree is used by `impulse` when present; if it is absent, the scene starts
+with generated fallback textures instead. A JSON level path may be absolute or
+relative to the repository root.
 
 ## Controls
 
